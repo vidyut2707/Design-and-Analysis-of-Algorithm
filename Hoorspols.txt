@@ -1,0 +1,60 @@
+import java.util.*;
+
+public class HorspoolAlgorithm {
+    public static int[] createShiftTable(String pattern) {
+        int m = pattern.length();
+        int[] table = new int[27];
+
+        for (int i = 0; i < 27; i++) {
+            table[i] = m;
+        }
+
+        for (int j = 0; j < m - 1; j++) {
+            int index = getIndex(pattern.charAt(j));
+            table[index] = m - 1 - j;
+        }
+        System.out.println(Arrays.toString(table));
+        return table;
+    }
+
+    private static int getIndex(char c) {
+        if (c >= 'a' && c <= 'z') return c - 'a';
+        return 26;
+    }
+
+    public static int horspoolSearch(String text, String pattern) {
+        int[] table = createShiftTable(pattern);
+        int n = text.length();
+        int m = pattern.length();
+        int i = m - 1;
+
+        while (i < n) {
+            int k = 0;
+            while (k < m && pattern.charAt(m - 1 - k) == text.charAt(i - k)) {
+                k++;
+            }
+            if (k == m) {
+                return i - m + 1;
+            }
+
+            i = i + table[getIndex(text.charAt(i))];
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter Text: ");
+        String text = sc.nextLine().toLowerCase();
+        System.out.print("Enter Pattern: ");
+        String pattern = sc.nextLine().toLowerCase();
+
+        int result = horspoolSearch(text, pattern);
+        if (result != -1) {
+            System.out.println("Pattern found at index: " + result);
+        } else {
+            System.out.println("Pattern not found");
+        }
+        sc.close();
+    }
+}
